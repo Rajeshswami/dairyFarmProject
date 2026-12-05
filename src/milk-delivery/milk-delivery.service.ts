@@ -8,6 +8,7 @@ import { MonthlyBill, MonthlyBillDocument } from '../bills/schema/monthly-bill.s
 import { Payment, PaymentDocument } from '../payments/schema/payment.schema';
 import { CreateMilkDeliveryDto } from './dto/create-milk-delivery.dto';
 import { UpdateMilkDeliveryDto } from './dto/update-milk-delivery.dto';
+import { QueryMilkDeliveryDto } from './dto/query-milk-delivery.dto';
 import { getFarmTimezone, startOfFarmDate, startOfFarmMonth, startOfNextFarmMonth, startOfNextFarmDate, toFarmDateString } from '../common/utils/farm-date.util';
 
 @Injectable()
@@ -40,22 +41,45 @@ export class MilkDeliveryService {
     return delivery;
   }
 
-  async findAll(filters: { date?: string; customerId?: string } = {}) {
+  async findAll(filters: QueryMilkDeliveryDto = {}) {
     const query: Record<string, any> = {};
-    if (filters.date) {
-      const parsedDate = DateTime.fromISO(filters.date, { zone: getFarmTimezone() });
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(filters.date) || !parsedDate.isValid || parsedDate.toFormat('yyyy-MM-dd') !== filters.date) {
-        throw new BadRequestException('date must be a valid date in YYYY-MM-DD format');
-      }
-      query.date = { $gte: startOfFarmDate(filters.date), $lt: startOfNextFarmDate(filters.date) };
-    }
+
     if (filters.customerId) {
-      if (!Types.ObjectId.isValid(filters.customerId)) throw new BadRequestException('Invalid customerId');
+      if (!Types.ObjectId.isValid(filters.customerId)) {
+        throw new BadRequestException('Invalid customerId');
+      }
       query.customerId = new Types.ObjectId(filters.customerId);
     }
-    return this.milkDeliveryModel.find(query)
+
+    if (filters.date) {
+      this.assertFarmDate(filters.date, 'date');
+      query.date = {
+        $gte: startOfFarmDate(filters.date),
+        $lt: startOfNextFarmDate(filters.date),
+      };
+    } else if (filters.year !== undefined && filters.month !== undefined) {
+      query.date = {
+        $gte: startOfFarmMonth(filters.year, filters.month),
+        $lt: startOfNextFarmMonth(filters.year, filters.month),
+      };
+    } else if (filters.from || filters.to) {
+      const dateRange: Record<string, Date> = {};
+      if (filters.from) {
+        this.assertFarmDate(filters.from, 'from');
+        dateRange.$gte = startOfFarmDate(filters.from);
+      }
+      if (filters.to) {
+        this.assertFarmDate(filters.to, 'to');
+        dateRange.$lt = startOfNextFarmDate(filters.to);
+      }
+      query.date = dateRange;
+    }
+
+    return this.milkDeliveryModel
+      .find(query)
       .populate('customerId', 'name mobile ratePerLiter active')
-      .sort({ date: -1, createdAt: -1 }).exec();
+      .sort({ date: -1, createdAt: -1 })
+      .exec();
   }
 
   async findOne(id: string) {
@@ -102,6 +126,19 @@ export class MilkDeliveryService {
     await this.milkDeliveryModel.deleteOne({ _id: delivery._id });
     await this.recalculateExistingBill(customerId, date);
     return { message: 'Milk delivery record deleted successfully' };
+  }
+
+  private assertFarmDate(value: string, field: string) {
+    const parsedDate = DateTime.fromISO(value, { zone: getFarmTimezone() });
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+      !parsedDate.isValid ||
+      parsedDate.toFormat('yyyy-MM-dd') !== value
+    ) {
+      throw new BadRequestException(
+        `${field} must be a valid date in YYYY-MM-DD format`,
+      );
+    }
   }
 
   private validateQuarterLiters(value: number, field: string) {

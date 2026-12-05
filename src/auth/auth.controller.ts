@@ -23,6 +23,7 @@ import { Roles } from './decorators/roles.decorator';
 
 import { UserRole } from './schema/user.schema';
 import { CsrfGuard } from './guards/csrf.guard';
+import { getAuthCookieOptions } from '../common/utils/cookie-options.util';
 
 @Controller('auth')
 export class AuthController {
@@ -45,24 +46,10 @@ export class AuthController {
         const result =
             await this.authService.login(dto);
 
-        const isProduction =
-            process.env.NODE_ENV === 'production';
-
         res.cookie(
             'access_token',
             result.accessToken,
-            {
-                httpOnly: true,
-
-                secure: isProduction,
-
-                sameSite: 'lax',
-
-                maxAge:
-                    24 * 60 * 60 * 1000,
-
-                path: '/',
-            },
+            getAuthCookieOptions(24 * 60 * 60 * 1000),
         );
 
         return {
@@ -86,13 +73,10 @@ export class AuthController {
     logout(
         @Res({ passthrough: true }) res: Response,
     ) {
-        res.clearCookie('access_token', {
-            httpOnly: true,
-            secure:
-                process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/',
-        });
+        res.clearCookie(
+            'access_token',
+            getAuthCookieOptions(),
+        );
 
         return {
             message: 'Logged out successfully',

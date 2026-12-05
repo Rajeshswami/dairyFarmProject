@@ -7,39 +7,20 @@ import { Request, Response, NextFunction } from 'express';
 
 import { randomBytes } from 'crypto';
 
+import { getCsrfCookieOptions } from '../common/utils/cookie-options.util';
+
 @Injectable()
-export class CsrfMiddleware
-  implements NestMiddleware
-{
-  use(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) {
-    let csrfToken =
-      req.cookies?.csrf_token;
+export class CsrfMiddleware implements NestMiddleware {
+  use(req: Request, res: Response, next: NextFunction) {
+    let csrfToken = req.cookies?.csrf_token;
 
     if (!csrfToken) {
-      csrfToken =
-        randomBytes(32).toString('hex');
+      csrfToken = randomBytes(32).toString('hex');
 
       res.cookie(
         'csrf_token',
         csrfToken,
-        {
-          httpOnly: false,
-
-          secure:
-            process.env.NODE_ENV ===
-            'production',
-
-          sameSite: 'lax',
-
-          maxAge:
-            24 * 60 * 60 * 1000,
-
-          path: '/',
-        },
+        getCsrfCookieOptions(24 * 60 * 60 * 1000),
       );
     }
 

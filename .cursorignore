@@ -1,0 +1,65 @@
+# Dependencies & package managers
+node_modules/
+.pnpm-store/
+.yarn/
+.npm/
+
+# Secrets / private env (keep .env.example visible)
+.env
+.env.*
+!.env.example
+**/*.pem
+**/*.key
+**/credentials*.json
+**/service-account*.json
+**/secrets/**
+
+# Build & compiled output
+dist/
+build/
+out/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+*.js.map
+vitest.config.js
+vitest.config.e2e.js
+vitest.config.d.ts
+vitest.config.e2e.d.ts
+
+# Caches & tooling
+.cache/
+.eslintcache/
+.turbo/
+.nestjs/
+tmp/
+temp/
+*.pid
+*.seed
+*.pid.lock
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / IDE noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Archives & local dumps
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+*.sqlite
+*.sqlite3
+dump.rdb

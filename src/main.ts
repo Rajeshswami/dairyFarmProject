@@ -1,23 +1,23 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-const cors = require('cors');
 import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
 import { ConfigService } from '@nestjs/config';
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Fly/Render (and Netlify proxy) sit behind a reverse proxy
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
+
   app.use(cookieParser());
   app.setGlobalPrefix('api');
 
   const configService = app.get(ConfigService);
   const frontendUrl = configService.get<string>('FRONTEND_URL');
 
-  // Unified NestJS CORS setup handling both local and production environments
   app.enableCors({
-    origin: [
-      'http://localhost:5173',
-      frontendUrl, // This will dynamically pull 'https://taupe-bublanina-84eb1d.netlify.app' from your .env
-    ].filter(Boolean), // Filters out any undefined values safely
+    origin: ['http://localhost:5173', frontendUrl].filter(Boolean),
     credentials: true,
   });
 

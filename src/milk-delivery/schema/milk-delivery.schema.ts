@@ -52,3 +52,6 @@ export class MilkDelivery {
 
 export const MilkDeliverySchema =
   SchemaFactory.createForClass(MilkDelivery);
+
+MilkDeliverySchema.index({ date: 1 });
+MilkDeliverySchema.index({ customerId: 1, date: 1 });
