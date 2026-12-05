@@ -7,7 +7,10 @@ import { Animal } from '../animal/schema/animal.schema';
 import { MilkProduction } from '../milk-production/schema/milk-production.schema';
 import { MilkDelivery } from '../milk-delivery/schema/milk-delivery.schema';
 import { MonthlyBill } from '../bills/schema/monthly-bill.schema';
-import { startOfFarmMonth } from '../common/utils/farm-date.util';
+import {
+  startOfFarmMonth,
+  startOfNextFarmMonth,
+} from '../common/utils/farm-date.util';
 
 @Injectable()
 export class DashboardService {
@@ -29,8 +32,9 @@ export class DashboardService {
   ) {}
 
   async getDashboard(year: number, month: number) {
-  const startDate = startOfFarmMonth(year, month);
-const endDate = startOfFarmMonth(year,month + 1);
+    const startDate = startOfFarmMonth(year, month);
+    // December must roll to January next year — never month 13
+    const endDate = startOfNextFarmMonth(year, month);
 
     /*
      * -------------------------
