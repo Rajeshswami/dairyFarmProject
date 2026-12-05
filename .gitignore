@@ -98,3 +98,5 @@ temp/
 # Local databases
 *.sqlite
 *.sqlite3
+# Local seed scripts (may contain credentials)
+seed/
