@@ -1,6 +1,6 @@
 # Replace `app` with your Fly app name after `fly launch`, or set it before first deploy.
 app = 'dairy-backend'
-primary_region = 'bom'
+primary_region = 'sin'
 
 [build]
 
