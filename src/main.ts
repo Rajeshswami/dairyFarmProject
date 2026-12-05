@@ -17,7 +17,13 @@ async function bootstrap() {
   const frontendUrl = configService.get<string>('FRONTEND_URL');
 
   app.enableCors({
-    origin: ['http://localhost:5173', frontendUrl].filter(Boolean),
+    origin: [
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+      'http://localhost:4173',
+      'http://127.0.0.1:4173',
+      frontendUrl,
+    ].filter(Boolean),
     credentials: true,
   });
 
